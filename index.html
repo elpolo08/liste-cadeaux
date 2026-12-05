@@ -663,7 +663,7 @@ function render() {
         <div class="body">
           <div class="top">
             <span class="cat">${esc(c.categorie)}</span>
-            ${c.achete ? `<span class="done-badge">✓ Déjà acheté</span>` : c.coeur ? `<span class="coeur-badge">♥ Coup de cœur</span>` : (prio ? `<span class="prio prio-${prio}">${prioLabel[prio]}</span>` : "")}
+            ${c.achete ? `<span class="done-badge">✓ Déjà offert</span>` : c.coeur ? `<span class="coeur-badge">♥ Coup de cœur</span>` : (prio ? `<span class="prio prio-${prio}">${prioLabel[prio]}</span>` : "")}
           </div>
           <h2>${esc(c.nom)}</h2>
           <div class="spacer"></div>
@@ -685,7 +685,7 @@ function prixTexte(c) {
 function ouvrir(c) {
   const liens = Array.isArray(c.liens) ? c.liens : (c.lien ? [{ texte: "Voir", url: c.lien }] : []);
   const boutons = liens.length ? `<div class="links">${liens.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texte || "Voir")}</a>`).join("")}</div>` : "";
-  const actions = c.achete ? `<span class="done-badge">✓ Déjà acheté</span>`
+  const actions = c.achete ? `<span class="done-badge">✓ Déjà offert</span>`
     : (c.mention ? `<span class="mention">${esc(c.mention)}</span>` : "") + boutons;
   galerie = (c.images && c.images.length ? c.images : (c.image ? [c.image] : []));
   galerieIdx = 0;
