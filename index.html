@@ -47,11 +47,16 @@
     position: relative;
     overflow: hidden;
   }
-  header::after {
-    content: "";
-    position: absolute; left: 0; right: 0; bottom: -1px; height: 28px;
-    background: var(--bg);
-    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  /* Arrondi du bas découpé dans le bandeau vert (et non peint par-dessus),
+     pour qu'il suive la couleur de fond même en mode sombre / extension de nuit */
+  header {
+    --arc: 28px;
+    -webkit-mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - var(--arc) + 1px) no-repeat,
+      radial-gradient(50% var(--arc) at 50% 100%, transparent 98%, #000 100%) bottom / 100% var(--arc) no-repeat;
+    mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - var(--arc) + 1px) no-repeat,
+      radial-gradient(50% var(--arc) at 50% 100%, transparent 98%, #000 100%) bottom / 100% var(--arc) no-repeat;
   }
   .flakes { position: absolute; inset: 0; pointer-events: none; opacity: .35; }
   h1 {
@@ -226,7 +231,7 @@
     header { padding: 34px 18px 50px; }
     h1 { font-size: 1.85rem; margin-bottom: 6px; }
     .intro { font-size: .9rem; line-height: 1.45; }
-    header::after { height: 18px; }
+    header { --arc: 18px; }
     main { padding: 4px 12px 40px; }
     .note { font-size: .85rem; padding: 10px 14px; margin-top: 18px; border-radius: 12px; }
 
