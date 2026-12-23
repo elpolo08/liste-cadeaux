@@ -623,6 +623,9 @@ const grid = document.getElementById("grid");
 const chips = document.getElementById("chips");
 const sortSel = document.getElementById("sort");
 
+// Liens venant du Google Sheet : seuls http(s) sont gardés (pas de « javascript: »).
+function lienSur(u) { const t = String(u ?? "").trim(); return /^https?:\/\//i.test(t) ? t : "#"; }
+
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
@@ -653,14 +656,14 @@ function render() {
   grid.innerHTML = list.map((c, idx) => {
     const prio = c.priorite;
     const thumb = c.image
-      ? `<div class="thumb photo${c.entier ? " entier" : ""}"><img src="${esc(c.image)}" alt="${esc(c.nom)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent='${esc(c.emoji || "🎁")}';this.parentNode.classList.remove('photo')">${c.images && c.images.length > 1 ? `<span class="nb-photos">📷 ${c.images.length}</span>` : ""}</div>`
+      ? `<div class="thumb photo${c.entier ? " entier" : ""}"><img src="${esc(c.image)}" alt="${esc(c.nom)}" loading="lazy" referrerpolicy="no-referrer" data-e="${esc(c.emoji || "🎁")}" onerror="this.parentNode.classList.remove('photo');this.parentNode.textContent=this.dataset.e">${c.images && c.images.length > 1 ? `<span class="nb-photos">📷 ${c.images.length}</span>` : ""}</div>`
       : `<div class="thumb">${esc(c.emoji || "🎁")}</div>`;
     const prix = (typeof c.prix === "number" && !c.achete)
       ? `<span class="price">≈ ${c.prix.toLocaleString("fr-FR", Number.isInteger(c.prix) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</span>`
       : `<span></span>`;
     const liens = Array.isArray(c.liens) ? c.liens : (c.lien ? [{ texte: "Voir", url: c.lien }] : []);
     const lien = liens.length
-      ? `<div class="links">${liens.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texte || "Voir")}</a>`).join("")}</div>`
+      ? `<div class="links">${liens.map(l => `<a class="btn" href="${esc(lienSur(l.url))}" target="_blank" rel="noopener">${esc(l.texte || "Voir")}</a>`).join("")}</div>`
       : "";
     return `
       <article class="card${c.achete ? " done" : ""}${c.coeur && !c.achete ? " coeur" : ""}" data-idx="${idx}">
@@ -689,7 +692,7 @@ function prixTexte(c) {
 
 function ouvrir(c) {
   const liens = Array.isArray(c.liens) ? c.liens : (c.lien ? [{ texte: "Voir", url: c.lien }] : []);
-  const boutons = liens.length ? `<div class="links">${liens.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texte || "Voir")}</a>`).join("")}</div>` : "";
+  const boutons = liens.length ? `<div class="links">${liens.map(l => `<a class="btn" href="${esc(lienSur(l.url))}" target="_blank" rel="noopener">${esc(l.texte || "Voir")}</a>`).join("")}</div>` : "";
   const actions = c.achete ? `<span class="done-badge">✓ Déjà offert</span>`
     : (c.mention ? `<span class="mention">${esc(c.mention)}</span>` : "") + boutons;
   galerie = (c.images && c.images.length ? c.images : (c.image ? [c.image] : []));
