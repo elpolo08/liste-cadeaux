@@ -304,8 +304,9 @@
 <footer id="pied">Joyeux Noël ✨</footer>
 
 <script>
-/* ===== Saison : Noël du 1er octobre au 31 décembre ===== */
-const NOEL = new Date().getMonth() >= 9; // 9 = octobre
+/* ===== Saison : Noël du 1er octobre au 25 décembre inclus ===== */
+const _auj = new Date();
+const NOEL = _auj.getMonth() >= 9 && !(_auj.getMonth() === 11 && _auj.getDate() > 25); // 9 = octobre, 11 = décembre
 if (!NOEL) {
   document.getElementById("titre").innerHTML = 'La liste de cadeaux de <span>Paul</span>';
   document.getElementById("intro").remove();
