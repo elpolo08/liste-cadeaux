@@ -114,6 +114,13 @@
     color: var(--ink);
   }
 
+  .sep-offerts {
+    display: flex; align-items: center; gap: 14px;
+    margin: 40px 0 18px; font-size: .8rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    position: relative; z-index: 41;
+  }
+  .sep-offerts::before, .sep-offerts::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -288,7 +295,7 @@
     </select>
   </div>
 
-  <div class="grid" id="grid"></div>
+  <div id="grid"></div>
   <!-- ✏️ Petit message pratique (supprime ce bloc si tu n'en veux pas) -->
   <div class="note">
     🎁 Pour éviter les doublons, dites dans le groupe de la famille ce que vous prenez.
@@ -654,7 +661,7 @@ function render() {
   if (!list.length) { grid.innerHTML = `<p class="empty">Aucun cadeau pour ce choix.</p>`; return; }
 
   affichés = list;
-  grid.innerHTML = list.map((c, idx) => {
+  const cartes = list.map((c, idx) => {
     const prio = c.priorite;
     const thumb = c.image
       ? `<div class="thumb photo${c.entier ? " entier" : ""}"><img src="${esc(c.image)}" alt="${esc(c.nom)}" loading="lazy" referrerpolicy="no-referrer" data-e="${esc(c.emoji || "🎁")}" onerror="this.parentNode.classList.remove('photo');this.parentNode.textContent=this.dataset.e">${c.images && c.images.length > 1 ? `<span class="nb-photos">📷 ${c.images.length}</span>` : ""}</div>`
@@ -679,7 +686,13 @@ function render() {
           <div class="bottom">${prix}${c.achete ? "" : (c.mention ? `<span class="mention">${esc(c.mention)}</span>` : lien)}</div>
         </div>
       </article>`;
-  }).join("");
+  });
+  const nbOfferts = list.filter(c => c.achete).length;
+  const aOffrir = cartes.slice(0, list.length - nbOfferts).join("");
+  const offerts = cartes.slice(list.length - nbOfferts).join("");
+  grid.innerHTML =
+    (aOffrir ? `<div class="grid">${aOffrir}</div>` : `<p class="empty">Tout a déjà été offert 🎉</p>`) +
+    (offerts ? `<h3 class="sep-offerts"><span>Déjà offert${nbOfferts > 1 ? "s" : ""} · ${nbOfferts}</span></h3><div class="grid">${offerts}</div>` : "");
 }
 
 let affichés = [];
