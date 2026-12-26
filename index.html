@@ -585,7 +585,8 @@ function dessinerFlocons() {
   const W = header.clientWidth, H = header.clientHeight, hr = header.getBoundingClientRect();
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const zones = [...header.querySelectorAll("h1, .maj:not([hidden]), .intro")].map(el => {
-    const r = el.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const r = rg.getBoundingClientRect(); // taille réelle du texte, pas toute la largeur
     return { x1: r.left - hr.left - 24, x2: r.right - hr.left + 24, y1: r.top - hr.top - 18, y2: r.bottom - hr.top + 18 };
   });
   let graine = 7;
