@@ -58,7 +58,9 @@
       linear-gradient(#000, #000) top / 100% calc(100% - var(--arc) + 1px) no-repeat,
       radial-gradient(50% var(--arc) at 50% 100%, transparent 98%, #000 100%) bottom / 100% var(--arc) no-repeat;
   }
-  .flakes { position: absolute; inset: 0; pointer-events: none; opacity: .35; }
+  .flakes { position: absolute; inset: 0; pointer-events: none; opacity: .35; filter: blur(1.2px); }
+  .maj { margin: 10px 0 0; font-size: .78rem; opacity: .7; position: relative; }
+  .maj[hidden] { display: none; }
   h1 {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: 400;
@@ -280,6 +282,7 @@
   </svg>
   <!-- ✏️ Titre et petit mot d'intro -->
   <h1 id="titre">La liste de Noël de <span>Paul</span></h1>
+  <p class="maj" id="maj" hidden></p>
   <p class="intro" id="intro">Quelques idées pour vous aider cette année. Rien d'obligatoire, évidemment : le plus beau cadeau reste de passer Noël ensemble.</p>
 </header>
 
@@ -583,6 +586,41 @@ function ecrireCache(liste) {
   try { localStorage.setItem(CLE_CACHE, JSON.stringify(liste)); } catch (e) {}
 }
 
+/* « Mis à jour il y a… » : lu dans la colonne mis_a_jour du Sheet
+   (remplie automatiquement par un petit script à chaque modification) */
+const CLE_MAJ = "liste-cadeaux-maj";
+let majSheet = null;
+function lireMaj(rows) {
+  const i = rows[0].map(h => h.trim().toLowerCase()).indexOf("mis_a_jour");
+  if (i < 0) return null;
+  for (const r of rows.slice(1)) {
+    const v = (r[i] || "").trim();
+    if (!v) continue;
+    let d = new Date(v);
+    const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) d = new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    return isNaN(d) ? null : d.getTime();
+  }
+  return null;
+}
+function afficherMaj() {
+  const el = document.getElementById("maj");
+  if (!majSheet) { el.hidden = true; return; }
+  const min = Math.max(0, Math.floor((Date.now() - majSheet) / 60000));
+  const h = Math.floor(min / 60), j = Math.floor(h / 24), mois = Math.floor(j / 30);
+  el.textContent = "Mis à jour " + (
+    min < 1 ? "à l'instant" :
+    min < 60 ? `il y a ${min} min` :
+    h < 24 ? `il y a ${h} h` :
+    j < 2 ? "hier" :
+    j < 30 ? `il y a ${j} jours` :
+    mois < 12 ? `il y a ${mois} mois` : "il y a plus d'un an");
+  el.hidden = false;
+}
+try { majSheet = Number(localStorage.getItem(CLE_MAJ)) || null; } catch (e) {}
+afficherMaj();
+setInterval(afficherMaj, 60000);
+
 async function chargerCadeaux() {
   // 1. Affichage immédiat avec la dernière version connue (visites suivantes)
   const cache = lireCache();
@@ -593,7 +631,11 @@ async function chargerCadeaux() {
     const r = await fetch(SHEET_CSV);
     if (!r.ok) throw new Error(r.status);
     const texte = await r.text();
-    const liste = lignesVersCadeaux(parseCSV(texte));
+    const lignes = parseCSV(texte);
+    const liste = lignesVersCadeaux(lignes);
+    majSheet = lireMaj(lignes);
+    afficherMaj();
+    try { majSheet ? localStorage.setItem(CLE_MAJ, majSheet) : localStorage.removeItem(CLE_MAJ); } catch (e) {}
     if (!liste.length) throw new Error("vide");
     const nouveau = JSON.stringify(liste);
     if (nouveau !== JSON.stringify(cadeaux)) { cadeaux = liste; render(); }
