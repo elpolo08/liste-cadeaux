@@ -272,16 +272,7 @@
 <body>
 
 <header>
-  <svg class="flakes" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="#fff">
-      <circle cx="20" cy="30" r="2"/><circle cx="70" cy="120" r="1.5"/><circle cx="110" cy="50" r="2.5"/>
-      <circle cx="160" cy="160" r="1.5"/><circle cx="210" cy="25" r="2"/><circle cx="250" cy="110" r="1.2"/>
-      <circle cx="300" cy="60" r="2.2"/><circle cx="340" cy="150" r="1.6"/><circle cx="380" cy="35" r="2"/>
-      <circle cx="140" cy="95" r="1.2"/><circle cx="270" cy="175" r="1.8"/><circle cx="45" cy="175" r="1.4"/>
-      <circle cx="234" cy="150" r="1.6"/><circle cx="241" cy="97" r="1.6"/><circle cx="303" cy="64" r="1"/><circle cx="265" cy="100" r="1.8"/><circle cx="317" cy="141" r="1"/><circle cx="51" cy="97" r="1.2"/><circle cx="75" cy="51" r="1.6"/><circle cx="358" cy="121" r="0.8"/><circle cx="307" cy="90" r="1.4"/><circle cx="337" cy="134" r="1.6"/><circle cx="335" cy="60" r="1.6"/><circle cx="10" cy="146" r="1.6"/><circle cx="35" cy="47" r="0.8"/><circle cx="100" cy="152" r="1"/><circle cx="310" cy="43" r="2"/><circle cx="240" cy="81" r="1.4"/><circle cx="305" cy="147" r="1"/><circle cx="268" cy="69" r="1.8"/><circle cx="153" cy="103" r="0.8"/><circle cx="342" cy="50" r="1.4"/><circle cx="338" cy="75" r="1.4"/><circle cx="285" cy="159" r="2"/><circle cx="45" cy="130" r="1.2"/><circle cx="164" cy="137" r="1"/><circle cx="265" cy="76" r="0.8"/><circle cx="38" cy="112" r="2"/><circle cx="58" cy="91" r="0.8"/><circle cx="151" cy="89" r="0.8"/><circle cx="11" cy="148" r="1.8"/><circle cx="3" cy="67" r="1"/><circle cx="29" cy="100" r="1.4"/><circle cx="365" cy="90" r="1.4"/><circle cx="40" cy="112" r="1.8"/><circle cx="104" cy="139" r="1.8"/><circle cx="141" cy="83" r="0.8"/><circle cx="162" cy="82" r="0.8"/><circle cx="212" cy="137" r="0.8"/><circle cx="71" cy="71" r="1.8"/><circle cx="54" cy="41" r="0.8"/><circle cx="241" cy="142" r="1.4"/><circle cx="93" cy="127" r="1.6"/><circle cx="99" cy="97" r="1.6"/><circle cx="100" cy="133" r="2"/><circle cx="70" cy="93" r="1.8"/><circle cx="199" cy="54" r="1.4"/>
-      <circle cx="170" cy="43" r="1.6"/><circle cx="338" cy="17" r="1"/><circle cx="279" cy="29" r="1.4"/><circle cx="303" cy="19" r="1.8"/><circle cx="114" cy="14" r="1"/><circle cx="227" cy="112" r="1"/><circle cx="128" cy="28" r="1.8"/><circle cx="222" cy="20" r="2.3"/><circle cx="294" cy="36" r="1.2"/><circle cx="327" cy="165" r="1.8"/><circle cx="36" cy="152" r="1.8"/><circle cx="208" cy="17" r="1.2"/><circle cx="28" cy="147" r="2.3"/><circle cx="73" cy="79" r="1.6"/><circle cx="78" cy="143" r="1"/><circle cx="297" cy="83" r="1.8"/><circle cx="354" cy="51" r="1"/><circle cx="302" cy="151" r="2"/><circle cx="101" cy="100" r="1"/><circle cx="285" cy="187" r="1"/><circle cx="293" cy="20" r="1.8"/><circle cx="110" cy="132" r="2"/><circle cx="277" cy="114" r="2.3"/><circle cx="165" cy="124" r="1.8"/><circle cx="237" cy="97" r="1.4"/><circle cx="132" cy="51" r="2"/><circle cx="129" cy="25" r="1.8"/><circle cx="158" cy="139" r="1.6"/><circle cx="180" cy="191" r="1.6"/><circle cx="152" cy="160" r="1"/>
-    </g>
-  </svg>
+  <svg class="flakes" aria-hidden="true"><g fill="#fff" id="flocons"></g></svg>
   <!-- ✏️ Titre et petit mot d'intro -->
   <h1 id="titre">La liste de Noël de <span>Paul</span></h1>
   <p class="maj" id="maj" hidden></p>
@@ -588,7 +579,35 @@ function ecrireCache(liste) {
   try { localStorage.setItem(CLE_CACHE, JSON.stringify(liste)); } catch (e) {}
 }
 
-/* « Mis à jour il y a… » : lu dans la colonne mis_a_jour du Sheet
+/* ===== Flocons fixes du bandeau : sur les côtés, pas derrière le titre ===== */
+function dessinerFlocons() {
+  const header = document.querySelector("header"), svg = document.querySelector(".flakes"), g = document.getElementById("flocons");
+  const W = header.clientWidth, H = header.clientHeight, hr = header.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const zones = [...header.querySelectorAll("h1, .maj:not([hidden]), .intro")].map(el => {
+    const r = el.getBoundingClientRect();
+    return { x1: r.left - hr.left - 24, x2: r.right - hr.left + 24, y1: r.top - hr.top - 18, y2: r.bottom - hr.top + 18 };
+  });
+  let graine = 7;
+  const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  const nb = Math.round(W * H / 5200);
+  let html = "", essais = 0, places = 0;
+  while (places < nb && essais < nb * 20) {
+    essais++;
+    const x = alea() * W, y = alea() * H;
+    if (zones.some(z => x > z.x1 && x < z.x2 && y > z.y1 && y < z.y2)) continue;
+    const rr = [1.5, 2, 2.5, 3, 3.5, 4.5, 5.5][Math.floor(alea() * 7)];
+    html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}"/>`;
+    places++;
+  }
+  g.innerHTML = html;
+}
+dessinerFlocons();
+let _tFlocons;
+addEventListener("resize", () => { clearTimeout(_tFlocons); _tFlocons = setTimeout(dessinerFlocons, 150); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(dessinerFlocons);
+
+/* « Mis à jour il y a… » » : lu dans la colonne mis_a_jour du Sheet
    (remplie automatiquement par un petit script à chaque modification) */
 const CLE_MAJ = "liste-cadeaux-maj";
 let majSheet = null;
@@ -618,6 +637,7 @@ function afficherMaj() {
     j < 30 ? `il y a ${j} jours` :
     mois < 12 ? `il y a ${mois} mois` : "il y a plus d'un an");
   el.hidden = false;
+  if (typeof dessinerFlocons === 'function' && !el.dataset.vu) { el.dataset.vu = 1; dessinerFlocons(); }
 }
 try { majSheet = Number(localStorage.getItem(CLE_MAJ)) || null; } catch (e) {}
 afficherMaj();
